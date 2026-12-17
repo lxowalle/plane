@@ -136,7 +136,7 @@ export function ExportPageModal(props: Props) {
   const isPDFSelected = selectedExportFormat === "pdf";
   const fileName = pageTitle
     ?.toLowerCase()
-    ?.replace(/[^a-z0-9-_]/g, "-")
+    ?.replace(/[^\p{L}\p{N}_-]/gu, "-")
     .replace(/-+/g, "-");
   // handle modal close
   const handleClose = () => {

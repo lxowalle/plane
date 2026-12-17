@@ -17,6 +17,8 @@ import interSemibold from "@/app/assets/fonts/inter/semibold.ttf?url";
 import interThin from "@/app/assets/fonts/inter/thin.ttf?url";
 import interUltraBold from "@/app/assets/fonts/inter/ultrabold.ttf?url";
 import interUltraLight from "@/app/assets/fonts/inter/ultralight.ttf?url";
+import scRegular from "@/app/assets/fonts/noto-sc/regular.ttf?url";
+import scBold from "@/app/assets/fonts/noto-sc/bold.ttf?url";
 // plane imports
 import { convertRemToPixel } from "@plane/utils";
 
@@ -157,6 +159,7 @@ const EDITOR_PDF_DOCUMENT_STYLESHEET = StyleSheet.create({
     marginHorizontal: 0,
   },
   img: {
+    maxWidth: "100%",
     marginVertical: 0,
     borderRadius: convertRemToPixel(0.375),
   },
@@ -213,6 +216,24 @@ Font.register({
   ],
 });
 
+// Static instances of Noto Sans SC (OFL). React PDF loads the URLs on demand.
+Font.register({
+  family: "PlaneSC",
+  fonts: [
+    { src: scRegular, fontWeight: 400 },
+    { src: scRegular, fontWeight: 400, fontStyle: "italic" },
+    { src: scBold, fontWeight: 700 },
+    { src: scBold, fontWeight: 700, fontStyle: "italic" },
+  ],
+});
+
+const SC_STYLES = StyleSheet.create({
+  ...EDITOR_PDF_DOCUMENT_STYLESHEET,
+  "*:not(.courier, .courier-bold)": { fontFamily: "PlaneSC" },
+  ".courier": { fontFamily: "PlaneSC" },
+  ".courier-bold": { fontFamily: "PlaneSC", fontWeight: 700 },
+});
+
 type Props = {
   content: string;
   pageFormat: PageProps["size"];
@@ -220,6 +241,7 @@ type Props = {
 
 export function PDFDocument(props: Props) {
   const { content, pageFormat } = props;
+  const useSC = /[\p{Script=Han}\u3000-\u303f\uff01-\uff60]/u.test(content);
 
   return (
     <Document>
@@ -228,9 +250,10 @@ export function PDFDocument(props: Props) {
         style={{
           backgroundColor: "#ffffff",
           padding: 64,
+          fontFamily: useSC ? "PlaneSC" : "Inter",
         }}
       >
-        <Html stylesheet={EDITOR_PDF_DOCUMENT_STYLESHEET}>{content}</Html>
+        <Html stylesheet={useSC ? SC_STYLES : EDITOR_PDF_DOCUMENT_STYLESHEET}>{content}</Html>
       </Page>
     </Document>
   );

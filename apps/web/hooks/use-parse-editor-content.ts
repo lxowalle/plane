@@ -114,7 +114,7 @@ export const useParseEditorContent = (args: TArgs) => {
           const width = component.getAttribute("width") ?? "";
           // create an img element to replace the image-component
           const img = doc.createElement("img");
-          img.src = src;
+          img.src = getEditorAssetSrc({ assetId: src, projectId, workspaceSlug }) ?? src;
           img.style.height = height;
           img.style.width = width;
           // replace the image-component with the img element
@@ -129,7 +129,11 @@ export const useParseEditorContent = (args: TArgs) => {
           const src = img.getAttribute("src");
           if (src) {
             try {
-              const base64Image = await getBase64Image(src);
+              // Same-origin deployments use root-relative Plane asset URLs.
+              const url = new URL(src, window.location.origin);
+              if (!["http:", "https:", "data:"].includes(url.protocol)) throw new Error("Unsupported image URL");
+              const base64Image = await getBase64Image(url.href);
+              if (!base64Image.startsWith("data:image/")) throw new Error("Expected an image response");
               img.src = base64Image;
             } catch (error) {
               // log the error if the image conversion fails
@@ -160,7 +164,7 @@ export const useParseEditorContent = (args: TArgs) => {
       serializedDoc = serializedDoc.replace(/background-color: null/g, "").replace(/color: null/g, "");
       return serializedDoc;
     },
-    [getUserDetails, parseAdditionalEditorContent]
+    [getUserDetails, parseAdditionalEditorContent, projectId, workspaceSlug]
   );
 
   /**
