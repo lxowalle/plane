@@ -17,8 +17,7 @@ for weight in ('regular', 'bold'):
     sub = subset.Subsetter(options=options)
     sub.populate(unicodes=chars)
     sub.subset(font)
-    font.flavor = 'woff'
-    path = weight + '-common.woff'
+    path = weight + '-common.ttf'
     font.save(path)
     cmap = set(TTFont(path).getBestCmap())
     assert len(cmap) > 4000 and cmap <= set(TTFont(weight+".ttf").getBestCmap())

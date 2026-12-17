@@ -19,8 +19,8 @@ import interUltraBold from "@/app/assets/fonts/inter/ultrabold.ttf?url";
 import interUltraLight from "@/app/assets/fonts/inter/ultralight.ttf?url";
 import scRegular from "@/app/assets/fonts/noto-sc/regular.ttf?url";
 import scBold from "@/app/assets/fonts/noto-sc/bold.ttf?url";
-import commonRegular from "@/app/assets/fonts/noto-sc/regular-common.woff?url";
-import commonBold from "@/app/assets/fonts/noto-sc/bold-common.woff?url";
+import commonRegular from "@/app/assets/fonts/noto-sc/regular-common.ttf?url";
+import commonBold from "@/app/assets/fonts/noto-sc/bold-common.ttf?url";
 import extended from "@/app/assets/fonts/noto-sc/extended.json";
 // plane imports
 import { convertRemToPixel } from "@plane/utils";
