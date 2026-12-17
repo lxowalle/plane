@@ -166,6 +166,11 @@ export function ExportPageModal(props: Props) {
         noAssets: selectedContentVariety === "no-assets",
       });
 
+      // React PDF checks Buffer.isBuffer when assigning image cache keys in the browser.
+      if (typeof globalThis.Buffer === "undefined") {
+        const { Buffer } = await import("buffer/");
+        Object.assign(globalThis, { Buffer });
+      }
       const blob = await pdf(<PDFDocument content={parsedPageContent} pageFormat={selectedPageFormat} />).toBlob();
       initiateDownload(blob, `${fileName}-${selectedPageFormat.toString().toLowerCase()}.pdf`);
     } catch (error) {

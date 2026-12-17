@@ -39,6 +39,7 @@
     "@react-router/node": "catalog:",
     "@tanstack/react-table": "catalog:",
     "axios": "catalog:",
+    "buffer": "catalog:",
     "clsx": "catalog:",
     "cmdk": "catalog:",
     "comlink": "catalog:",
