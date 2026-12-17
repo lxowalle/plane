@@ -19,6 +19,9 @@ import interUltraBold from "@/app/assets/fonts/inter/ultrabold.ttf?url";
 import interUltraLight from "@/app/assets/fonts/inter/ultralight.ttf?url";
 import scRegular from "@/app/assets/fonts/noto-sc/regular.ttf?url";
 import scBold from "@/app/assets/fonts/noto-sc/bold.ttf?url";
+import commonRegular from "@/app/assets/fonts/noto-sc/regular-common.woff?url";
+import commonBold from "@/app/assets/fonts/noto-sc/bold-common.woff?url";
+import extended from "@/app/assets/fonts/noto-sc/extended.json";
 // plane imports
 import { convertRemToPixel } from "@plane/utils";
 
@@ -216,23 +219,54 @@ Font.register({
   ],
 });
 
-// Static instances of Noto Sans SC (OFL). React PDF loads the URLs on demand.
-Font.register({
-  family: "PlaneSC",
-  fonts: [
-    { src: scRegular, fontWeight: 400 },
-    { src: scRegular, fontWeight: 400, fontStyle: "italic" },
-    { src: scBold, fontWeight: 700 },
-    { src: scBold, fontWeight: 700, fontStyle: "italic" },
-  ],
-});
+// Only the selected family is fetched. Keep the complete fonts for rare glyphs.
+function registerSC(family: string, regular: string, bold: string) {
+  Font.register({
+    family,
+    fonts: [
+      { src: regular, fontWeight: 400 },
+      { src: regular, fontWeight: 400, fontStyle: "italic" },
+      { src: bold, fontWeight: 700 },
+      { src: bold, fontWeight: 700, fontStyle: "italic" },
+    ],
+  });
+  return StyleSheet.create({
+    ...EDITOR_PDF_DOCUMENT_STYLESHEET,
+    "*:not(.courier, .courier-bold)": { fontFamily: family },
+    ".courier": { fontFamily: family },
+    ".courier-bold": { fontFamily: family, fontWeight: 700 },
+  });
+}
 
-const SC_STYLES = StyleSheet.create({
-  ...EDITOR_PDF_DOCUMENT_STYLESHEET,
-  "*:not(.courier, .courier-bold)": { fontFamily: "PlaneSC" },
-  ".courier": { fontFamily: "PlaneSC" },
-  ".courier-bold": { fontFamily: "PlaneSC", fontWeight: 700 },
-});
+const sheets = {
+  Inter: EDITOR_PDF_DOCUMENT_STYLESHEET,
+  PlaneSC: registerSC("PlaneSC", scRegular, scBold),
+  PlaneCommon: registerSC("PlaneCommon", commonRegular, commonBold),
+};
+
+// Sorted, inclusive ranges generated from the difference of the full and subset cmaps.
+function needsFullFont(code: number) {
+  let lo = 0;
+  let hi = extended.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1;
+    const [start, end] = extended[mid];
+    if (code < start) hi = mid;
+    else if (code > end) lo = mid + 1;
+    else return true;
+  }
+  return false;
+}
+
+function selectFont(html: string): keyof typeof sheets {
+  // Decode entities and exclude image data, URLs and markup from the coverage check.
+  const text = new DOMParser().parseFromString(html, "text/html").body.textContent ?? "";
+  if (!/[\p{Script=Han}\u3000-\u303f\uff01-\uff60]/u.test(text)) return "Inter";
+  for (const char of text) {
+    if (needsFullFont(char.codePointAt(0) ?? 0)) return "PlaneSC";
+  }
+  return "PlaneCommon";
+}
 
 type Props = {
   content: string;
@@ -241,7 +275,7 @@ type Props = {
 
 export function PDFDocument(props: Props) {
   const { content, pageFormat } = props;
-  const useSC = /[\p{Script=Han}\u3000-\u303f\uff01-\uff60]/u.test(content);
+  const family = selectFont(content);
 
   return (
     <Document>
@@ -250,10 +284,10 @@ export function PDFDocument(props: Props) {
         style={{
           backgroundColor: "#ffffff",
           padding: 64,
-          fontFamily: useSC ? "PlaneSC" : "Inter",
+          fontFamily: family,
         }}
       >
-        <Html stylesheet={useSC ? SC_STYLES : EDITOR_PDF_DOCUMENT_STYLESHEET}>{content}</Html>
+        <Html stylesheet={sheets[family]}>{content}</Html>
       </Page>
     </Document>
   );
